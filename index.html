@@ -67,9 +67,11 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2028;bor
 .stats b{display:block;font-family:"Lilita One";font-size:34px;color:var(--key);font-weight:400}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;font-weight:800}
-#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%)}
-#cross::before,#cross::after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#cross::before{left:10px;top:0;width:2px;height:22px}#cross::after{top:10px;left:0;height:2px;width:22px}
+#cross{--xs:22px;--xc:#fff;--xt:2px;position:absolute;left:50%;top:50%;width:var(--xs);height:var(--xs);transform:translate(-50%,-50%)}
+#cross::before,#cross::after{content:"";position:absolute;background:var(--xc);box-shadow:0 0 2px #000}
+#cross::before{left:calc(50% - var(--xt)/2);top:0;width:var(--xt);height:100%}#cross::after{top:calc(50% - var(--xt)/2);left:0;height:var(--xt);width:100%}
+#cross.dot::before{left:calc(50% - 3px);top:calc(50% - 3px);width:6px;height:6px;border-radius:50%}#cross.dot::after{display:none}
+#fps{position:absolute;left:12px;top:10px;font-size:13px;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:6px}
 #hit{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%) rotate(45deg);opacity:0}
 #hit::before,#hit::after{content:"";position:absolute;background:#fff}
 #hit::before{left:16px;top:0;width:2px;height:34px;box-shadow:0 0 0 0}#hit::after{top:16px;left:0;height:2px;width:34px}
@@ -99,6 +101,19 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2028;bor
 #scope::after{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:#000}
 #feed{position:absolute;right:20px;top:16px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
 #feed div{background:rgba(0,0,0,.6);padding:4px 12px;border-radius:8px;font-size:14px}
+.set{display:grid;gap:22px;max-width:760px}
+.set h3{font-size:22px;margin-bottom:10px;color:var(--key)}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 56px;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow label{font-weight:800}.srow small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.srow output{text-align:right;font-weight:800;color:var(--key);white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--hot);height:28px}
+input[type=color]{width:56px;height:36px;border:0;background:none;padding:0;cursor:pointer}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{min-height:38px;padding:0 12px;font-size:14px}.seg button.on{background:var(--hot);color:#fff}
+.tog{width:56px;height:30px;min-height:30px;padding:0;border-radius:15px;position:relative;background:#2a303b}
+.tog::after{content:"";position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:#9aa3b2;transition:left .15s}
+.tog.on{background:var(--ok)}.tog.on::after{left:30px;background:#fff}
+#pause .card{width:min(760px,100%);max-height:90vh;overflow:auto;text-align:left}#pause h2,#pause .row{text-align:center}
+@media(max-width:600px){.srow{grid-template-columns:1fr 56px}.srow>div{grid-column:1/-1;order:3}}
 #clickme{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:rgba(0,0,0,.65);padding:8px 18px;border-radius:10px}
 /* overlays */
 .ov{position:fixed;inset:0;display:grid;place-items:center;background:rgba(8,10,14,.72);padding:20px}
@@ -125,6 +140,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2028;bor
   <div id="ammo"><div class="a" id="ammoN">30</div><div class="w" id="wname">Assault Rifle</div><div id="slots"></div></div>
   <div id="banner"></div>
   <div id="clickme" class="hide">Click to aim</div>
+  <div id="fps" class="hide"></div>
 </div>
 
 <div id="lobby">
@@ -139,12 +155,13 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#1c2028;bor
       <button data-t="loadout">Loadout</button>
       <button data-t="shop">Shop</button>
       <button data-t="stats">Stats</button>
+      <button data-t="settings">Settings</button>
     </nav>
     <div id="view"></div>
   </div>
 </div>
 
-<div id="pause" class="ov hide"><div class="card"><h2>Paused</h2><p style="color:var(--mute)">Your duel is on hold.</p><div class="row"><button class="go" id="resume">Resume</button><button id="quit">Forfeit match</button></div></div></div>
+<div id="pause" class="ov hide"><div class="card"><h2>Paused</h2><p style="color:var(--mute)">Your duel is on hold.</p><div class="row"><button class="go" id="resume">Resume</button><button id="psetb">Settings</button><button id="quit">Forfeit match</button></div><div id="pset" class="set hide" style="margin-top:20px"></div></div></div>
 <div id="end" class="ov hide"><div class="card"><h2 id="endT">Victory</h2><div id="endSub" style="color:var(--mute)"></div><div class="res" id="endRes"></div><div id="endLv" style="color:var(--key);font-weight:800;min-height:24px"></div><div class="row" style="margin-top:12px"><button class="go" id="again">Play again</button><button id="tolobby">Lobby</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -197,40 +214,44 @@ const TRAITS = [
  {n:'Twitchy', react:.6,acc:-.04},
 ];
 const BOTNAMES = ['Byte','Crusher','Zap','Nova','Gizmo','Rex','Blip','Vortex','Sparky','Tank-O','Pixel','Bolt','Static','Ripley','Fuse','Glitch','Comet','Diesel'];
-const ROUNDS_TO_WIN = 3;
+let ROUNDS_TO_WIN = 3;
 const xpNeed = l => 100 + (l-1)*60;
 
 /* ---------------- SAVE ---------------- */
-const DEF = {keys:20,xp:0,level:1,owned:['ar','pistol','katana'],load:{primary:'ar',secondary:'pistol',melee:'katana'},st:{wins:0,losses:0,kills:0,deaths:0,hs:0,best:'-',keysEarned:0}};
+const DEF = {keys:20,xp:0,level:1,owned:['ar','pistol','katana'],load:{primary:'ar',secondary:'pistol',melee:'katana'},st:{wins:0,losses:0,kills:0,deaths:0,hs:0,best:'-',keysEarned:0},
+ settings:{sens:1,adsSens:1,invert:false,fov:75,vol:.7,sfx:true,shadows:true,res:1,xhair:'#ffffff',xsize:22,xstyle:'cross',dmgNums:true,fps:false,rounds:3,autoSprint:false,bob:true}};
 let save;
 try{ save = JSON.parse(localStorage.getItem('keyfire-save')) }catch(e){}
 save = Object.assign(structuredClone(DEF), save||{});
 save.st = Object.assign(structuredClone(DEF.st), save.st||{});
+save.settings = Object.assign(structuredClone(DEF.settings), save.settings||{});
+const S = () => save.settings;
 const persist = ()=>{ try{localStorage.setItem('keyfire-save',JSON.stringify(save))}catch(e){} };
 
 /* ---------------- AUDIO ---------------- */
-let ac=null, noiseBuf=null;
+let ac=null, noiseBuf=null, master=null;
 function initAudio(){
   if(ac) return;
   try{
     ac = new (window.AudioContext||window.webkitAudioContext)();
+    master = ac.createGain(); master.connect(ac.destination); master.gain.value = S().vol;
     noiseBuf = ac.createBuffer(1, ac.sampleRate*.5, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
   }catch(e){ac=null}
 }
 function shotSfx(freq, vol=.25, dur=.12){
-  if(!ac) return;
+  if(!ac||!S().sfx) return;
   const s=ac.createBufferSource(); s.buffer=noiseBuf;
   const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=freq;
   const g=ac.createGain(); const t=ac.currentTime;
   g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t); s.stop(t+dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t+dur);
 }
 function tone(freq, dur=.08, vol=.12, type='square'){
-  if(!ac) return;
+  if(!ac||!S().sfx) return;
   const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
   o.type=type; o.frequency.value=freq; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
-  o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+dur);
 }
 
 /* ---------------- THREE SETUP ---------------- */
@@ -413,6 +434,7 @@ const eye = e => new THREE.Vector3(e.pos.x, e.pos.y+1.6, e.pos.z);
 let state='menu', match=null, stateT=0, lockFailed=false;
 
 function newMatch(diffIdx){
+  ROUNDS_TO_WIN = S().rounds;
   const random = diffIdx<0;
   const di = random ? Math.floor(Math.random()*DIFFS.length) : diffIdx;
   const d = DIFFS[di];
@@ -456,7 +478,8 @@ function endRound(winner){
 function endMatch(){
   state='matchEnd'; unlockPointer();
   const win = match.sMe>=ROUNDS_TO_WIN, d=match.d;
-  let keysE = win ? Math.round(d.keys*(match.random?1.2:1)) : 1+match.sMe;
+  const rmul = {1:.45,3:1,5:1.6,7:2.2}[ROUNDS_TO_WIN]||1;
+  let keysE = win ? Math.round(d.keys*(match.random?1.2:1)*rmul) : 1+match.sMe;
   let xpE = (win? d.xp : Math.round(d.xp*.3)) + match.kills*25 + match.hs*10;
   if(win){ save.st.wins++; const bi=DIFFS.findIndex(x=>x.n===save.st.best); if(match.di>bi) save.st.best=d.n; } else save.st.losses++;
   save.keys += keysE; save.st.keysEarned += keysE; save.xp += xpE;
@@ -484,7 +507,7 @@ document.addEventListener('pointerlockchange',()=>{
 });
 document.addEventListener('pointerlockerror',()=>{ lockFailed=true; });
 function pause(){ if(!match||state==='paused'||state==='matchEnd') return; match.prev=state; state='paused'; mouseDown=false; $('#pause').classList.remove('hide'); }
-$('#resume').onclick=()=>{ $('#pause').classList.add('hide'); state=match.prev; lockPointer(); };
+$('#resume').onclick=()=>{ $('#pause').classList.add('hide'); $('#pset').classList.add('hide'); state=match.prev; lockPointer(); };
 $('#quit').onclick=()=>{ $('#pause').classList.add('hide'); match.sBot=ROUNDS_TO_WIN; endMatch(); };
 $('#again').onclick=()=>{ initAudio(); newMatch(match.lastDiffIdx); };
 $('#tolobby').onclick=()=>{ $('#end').classList.add('hide'); $('#lobby').classList.remove('hide'); state='menu'; renderView(); };
@@ -492,8 +515,8 @@ $('#tolobby').onclick=()=>{ $('#end').classList.add('hide'); $('#lobby').classLi
 addEventListener('mousemove',e=>{
   if(!(state==='playing'||state==='countdown'||state==='roundEnd')) return;
   if(!document.pointerLockElement && !lockFailed) return;
-  const sens = .0022 * (player.ads && curW().zoom ? .35 : 1);
-  player.yaw -= e.movementX*sens; player.pitch -= e.movementY*sens;
+  const sens = .0022 * S().sens * (player.ads ? (curW().zoom ? .35 : 1)*S().adsSens : 1);
+  player.yaw -= e.movementX*sens; player.pitch -= e.movementY*sens*(S().invert?-1:1);
   player.pitch = Math.max(-1.5, Math.min(1.5, player.pitch));
 });
 canvas.addEventListener('mousedown',e=>{
@@ -591,7 +614,7 @@ function damageBot(d, head, pt){
 }
 let hitT=0;
 function showHit(d, head){
-  const h=$('#hit'), t=$('#dmgtxt'); h.classList.toggle('hs',head); h.style.opacity=1; t.textContent=d; t.style.color=head?'#ff4d4d':'#fff'; t.style.opacity=1; hitT=.35;
+  const h=$('#hit'), t=$('#dmgtxt'); h.classList.toggle('hs',head); h.style.opacity=1; t.textContent=d; t.style.color=head?'#ff4d4d':'#fff'; t.style.opacity=S().dmgNums?1:0; hitT=.35;
   tone(head?1400:950,.05,.1,'triangle');
 }
 function damagePlayer(d){
@@ -636,7 +659,7 @@ function updatePlayer(dt){
   const canMove = state==='playing' && player.alive;
   const w=curW();
   player.ads = rightDown && w.type!=='melee' && canMove;
-  const spd = (keys.ShiftLeft&&!player.ads?9:6.5) * (player.ads?.55:1) * (w.id==='minigun'&&mouseDown?.6:1);
+  const spd = ((keys.ShiftLeft||keys.ShiftRight)!==S().autoSprint&&!player.ads?9:6.5) * (player.ads?.55:1) * (w.id==='minigun'&&mouseDown?.6:1);
   let fx_=0,fz=0;
   if(canMove){ if(keys.KeyW)fz-=1; if(keys.KeyS)fz+=1; if(keys.KeyA)fx_-=1; if(keys.KeyD)fx_+=1; }
   const l=Math.hypot(fx_,fz)||1; fx_/=l; fz/=l;
@@ -660,13 +683,13 @@ function updatePlayer(dt){
   camera.position.set(player.pos.x, player.pos.y+1.6, player.pos.z);
   camera.rotation.set(0,0,0,'YXZ'); camera.rotation.order='YXZ';
   camera.rotation.y=player.yaw; camera.rotation.x=player.pitch;
-  const targetFov = player.ads ? (w.zoom||58) : 75;
+  const targetFov = player.ads ? (w.zoom||S().fov*.78) : S().fov;
   camera.fov += (targetFov-camera.fov)*Math.min(1,dt*14); camera.updateProjectionMatrix();
   const scoped = player.ads && w.zoom && camera.fov<40;
   $('#scope').style.opacity = scoped?1:0; vm.visible=!scoped; $('#cross').style.opacity = scoped?0:1;
   // viewmodel sway
   recoil = Math.max(0,recoil-dt*10); swing=Math.max(0,swing-dt*4);
-  const bob = player.onGround ? Math.sin(performance.now()/120)*Math.min(1,Math.hypot(player.vel.x,player.vel.z)/6)*.012 : 0;
+  const bob = player.onGround && S().bob ? Math.sin(performance.now()/120)*Math.min(1,Math.hypot(player.vel.x,player.vel.z)/6)*.012 : 0;
   const adsOff = player.ads ? new THREE.Vector3(-vmBase.x,-.17-vmBase.y,0) : new THREE.Vector3();
   vm.position.set(vmBase.x+adsOff.x, vmBase.y+bob+adsOff.y - (player.switchT>0?player.switchT:0), vmBase.z+recoil*.06);
   if(w.type==='melee') vm.rotation.set(-.3-swing*1.4,0,-.4+swing*.8); else vm.rotation.x = recoil*.08;
@@ -752,8 +775,10 @@ function updateHud(){
 
 /* ---------------- LOOP ---------------- */
 let last=performance.now(), menuT=0;
+let fpsAcc=0,fpsN=0;
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000); last=now;
+  const raw=(now-last)/1000; const dt=Math.min(.05,raw); last=now;
+  fpsAcc+=raw; fpsN++; if(fpsAcc>.5){ $('#fps').textContent=Math.round(fpsN/fpsAcc)+' FPS'; fpsAcc=0; fpsN=0; }
   if(state==='menu'||state==='matchEnd'){
     menuT+=dt*.08; camera.position.set(Math.cos(menuT)*34,16,Math.sin(menuT)*34); camera.lookAt(0,1,0);
     camera.fov=60; camera.updateProjectionMatrix(); vm.visible=false;
@@ -802,7 +827,7 @@ function renderView(){
   const v=$('#view');
   if(tab==='play'){
     const d = selDiff<0?null:DIFFS[selDiff];
-    v.innerHTML=`<div class="play"><div class="card"><h2>1v1 Duel</h2><p>Face a bot in a block arena. First to ${ROUNDS_TO_WIN} rounds wins. Every bot gets a random difficulty, personality traits and weapon, so no two duels play the same.</p>
+    v.innerHTML=`<div class="play"><div class="card"><h2>1v1 Duel</h2><p>Face a bot in a block arena. First to ${S().rounds} round${S().rounds>1?'s':''} wins (change it in Settings). Every bot gets a random difficulty, personality traits and weapon, so no two duels play the same.</p>
     <div class="diffs"><button data-d="-1" class="${selDiff<0?'on':''}">Random (+20% keys)</button>${DIFFS.map((x,i)=>`<button data-d="${i}" class="${selDiff===i?'on':''}" style="color:${x.c}">${x.n}</button>`).join('')}</div>
     <div class="rw">${d?`<span>Win reward <b>${d.keys} keys</b></span><span>XP <b>${d.xp}</b></span><span>Bot HP <b>${d.hp}</b></span>`:`<span>Win reward <b>${Math.round(DIFFS[0].keys*1.2)}–${Math.round(DIFFS[8].keys*1.2)} keys</b></span><span>Difficulty is rolled when the match starts</span>`}</div>
     <button class="go" id="start">Start duel</button></div>
@@ -810,6 +835,8 @@ function renderView(){
     <div style="display:grid;gap:6px;margin-bottom:18px;font-weight:800">${['primary','secondary','melee'].map((s,i)=>`<div><kbd>${i+1}</kbd> ${WBY[save.load[s]].name}</div>`).join('')}</div>
     <div class="ctl"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>Move<span><kbd>Mouse</kbd></span>Aim, click to shoot<span><kbd>Right</kbd></span>Aim down sights / scope<span><kbd>Space</kbd></span>Jump<span><kbd>Shift</kbd></span>Sprint<span><kbd>R</kbd></span>Reload<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span>Switch weapon<span><kbd>Esc</kbd></span>Pause</div></div></div>`;
     $('#start').onclick=()=>{ initAudio(); newMatch(selDiff); };
+  } else if(tab==='settings'){
+    v.innerHTML=`<h2 class="sec">Settings</h2><div class="set">${settingsHTML(false)}</div>`;
   } else if(tab==='shop'){
     v.innerHTML=`<h2 class="sec">Weapon shop</h2><p style="color:var(--mute);margin-top:-6px">Win duels to earn keys. Higher levels unlock stronger guns. Each level-up also pays out bonus keys.</p><div class="grid">${WEAPONS.filter(w=>w.price>0).sort((a,b)=>a.lvl-b.lvl||a.price-b.price).map(w=>wCard(w,'shop')).join('')}</div>`;
   } else if(tab==='loadout'){
@@ -821,9 +848,72 @@ function renderView(){
     <div>Eliminations<b>${s.kills}</b></div><div>Headshots<b>${s.hs}</b></div><div>Keys earned<b>${s.keysEarned}</b></div><div>Hardest win<b style="font-size:24px">${s.best}</b></div>
     <div>Guns owned<b>${save.owned.length}/${WEAPONS.length}</b></div></div>
     <button id="reset" style="margin-top:22px">Reset progress</button><span id="rc"></span>`;
-    $('#reset').onclick=()=>{ $('#rc').innerHTML=' Are you sure? <button id="rcy" style="background:var(--hot)">Yes, reset</button>'; $('#rcy').onclick=()=>{ save=structuredClone(DEF); persist(); renderView(); }; };
+    $('#reset').onclick=()=>{ $('#rc').innerHTML=' Are you sure? <button id="rcy" style="background:var(--hot)">Yes, reset</button>'; $('#rcy').onclick=()=>{ save=structuredClone(DEF); persist(); applySettings(); renderView(); }; };
   }
 }
+
+const SET = [
+ {g:'Controls'},
+ {k:'sens',l:'Mouse sensitivity',t:'range',min:.1,max:3,step:.05,f:v=>v.toFixed(2)+'×'},
+ {k:'adsSens',l:'Aim / scope sensitivity',d:'Multiplier while aiming down sights',t:'range',min:.2,max:2,step:.05,f:v=>v.toFixed(2)+'×'},
+ {k:'invert',l:'Invert mouse Y',t:'tog'},
+ {k:'autoSprint',l:'Always sprint',d:'Shift walks instead of sprinting',t:'tog'},
+ {g:'Gameplay'},
+ {k:'rounds',l:'Rounds to win',d:'Longer matches pay more keys',t:'seg',o:[1,3,5,7],lockInMatch:1},
+ {k:'dmgNums',l:'Damage numbers',t:'tog'},
+ {g:'Crosshair'},
+ {k:'xstyle',l:'Style',t:'seg',o:['cross','dot']},
+ {k:'xsize',l:'Size',t:'range',min:10,max:40,step:1,f:v=>v+'px'},
+ {k:'xhair',l:'Colour',t:'color'},
+ {g:'Video'},
+ {k:'fov',l:'Field of view',t:'range',min:60,max:110,step:1,f:v=>v+'°'},
+ {k:'res',l:'Render scale',d:'Lower it if the game stutters',t:'range',min:.5,max:1,step:.05,f:v=>Math.round(v*100)+'%'},
+ {k:'shadows',l:'Shadows',t:'tog'},
+ {k:'bob',l:'Weapon bob',t:'tog'},
+ {k:'fps',l:'Show FPS counter',t:'tog'},
+ {g:'Audio'},
+ {k:'sfx',l:'Sound effects',t:'tog'},
+ {k:'vol',l:'Master volume',t:'range',min:0,max:1,step:.05,f:v=>Math.round(v*100)+'%'},
+];
+function settingsHTML(inMatch){
+  let out='', open=false;
+  for(const o of SET){
+    if(o.g){ out+=(open?'</div>':'')+`<div><h3>${o.g}</h3>`; open=true; continue; }
+    const v=S()[o.k], dis=inMatch&&o.lockInMatch;
+    let ctl, val='';
+    if(o.t==='range'){ ctl=`<input type="range" data-s="${o.k}" min="${o.min}" max="${o.max}" step="${o.step}" value="${v}" aria-label="${o.l}">`; val=o.f(v); }
+    else if(o.t==='tog') ctl=`<button class="tog ${v?'on':''}" data-s="${o.k}" aria-pressed="${v}" aria-label="${o.l}"></button>`;
+    else if(o.t==='color') ctl=`<input type="color" data-s="${o.k}" value="${v}" aria-label="${o.l}">`;
+    else ctl=`<div class="seg">${o.o.map(x=>`<button data-s="${o.k}" data-v="${x}" class="${x==v?'on':''}" ${dis?'disabled':''}>${typeof x==='number'?'First to '+x:x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div>`;
+    out+=`<div class="srow"><label>${o.l}${dis?'<small>Change in the lobby</small>':o.d?`<small>${o.d}</small>`:''}</label><div>${ctl}</div><output id="o-${o.k}">${val}</output></div>`;
+  }
+  return out+(open?'</div>':'')+`<div><button id="sreset">Restore defaults</button></div>`;
+}
+let shadowState=null;
+function applySettings(){
+  const s=S();
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)*s.res); resize();
+  if(shadowState!==s.shadows){ shadowState=s.shadows; sun.castShadow=s.shadows; scene.traverse(o=>{ if(o.material) o.material.needsUpdate=true; }); }
+  if(master) master.gain.value=s.vol;
+  const c=$('#cross'); c.style.setProperty('--xs',s.xsize+'px'); c.style.setProperty('--xc',s.xhair); c.style.setProperty('--xt',Math.max(2,Math.round(s.xsize/11))+'px');
+  c.classList.toggle('dot',s.xstyle==='dot');
+  $('#fps').classList.toggle('hide',!s.fps);
+}
+function onSet(e){
+  const el=e.target.closest('[data-s]');
+  if(!el){ if(e.type==='click'&&e.target.id==='sreset'){ save.settings=structuredClone(DEF.settings); persist(); applySettings(); rerenderSettings(); } return; }
+  const k=el.dataset.s, o=SET.find(x=>x.k===k);
+  if(o.t==='range'&&e.type==='input'){ S()[k]=+el.value; const out=el.closest('.srow').querySelector('output'); out.textContent=o.f(+el.value); }
+  else if(o.t==='color'&&e.type==='input'){ S()[k]=el.value; }
+  else if(o.t==='tog'&&e.type==='click'){ S()[k]=!S()[k]; el.classList.toggle('on',S()[k]); el.setAttribute('aria-pressed',S()[k]); }
+  else if(o.t==='seg'&&e.type==='click'){ S()[k]=typeof o.o[0]==='number'?+el.dataset.v:el.dataset.v; el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el)); }
+  else return;
+  persist(); applySettings();
+}
+function rerenderSettings(){ if(tab==='settings'&&state==='menu') renderView(); if(!$('#pset').classList.contains('hide')) $('#pset').innerHTML=settingsHTML(true); }
+for(const id of ['#view','#pset']){ $(id).addEventListener('input',onSet); $(id).addEventListener('click',onSet); }
+$('#psetb').onclick=()=>{ const p=$('#pset'); p.classList.toggle('hide'); if(!p.classList.contains('hide')) p.innerHTML=settingsHTML(true); };
+applySettings();
 $('#tabs').onclick=e=>{ const b=e.target.closest('button'); if(b){ tab=b.dataset.t; renderView(); } };
 $('#view').addEventListener('click',e=>{
   const d=e.target.closest('[data-d]'); if(d){ selDiff=+d.dataset.d; renderView(); return; }
